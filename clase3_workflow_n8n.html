@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clase 3: Anatomía de un workflow y nodos principales</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{--orange:#ff6329;--orange-d:#e24d14;--cream:#fdfbf6;--ink:#1e0b08;--muted:#6f5f58;--card:#fff;--code-bg:#1e0b08;--th-bg:#1e0b08;--btn-dark:#1e0b08;--btn-hover:#3a1b14;--pillbg:#1e0b08;--node-line:#1e0b08;--hover:#f6efe6;--body:#3a2a25;--glow2:#fff1e8;--okbg:#dcf5e6;--badbg:#fde1e1;--line:#eadfd3;--peach:#ffe9de;--ok:#1f9d55;--bad:#d93f3f;--warn:#f5a623}
+@media screen{:root[data-theme="dark"]{--cream:#150b08;--ink:#f7ede4;--muted:#b9a89f;--card:#241410;--line:#3a2620;--peach:#3a1e14;--orange-d:#ff9a6b;--ok:#4cd98a;--bad:#ff7a7a;--code-bg:#0d0605;--th-bg:#3a1e14;--btn-dark:#3a2620;--btn-hover:#523228;--pillbg:#0d0605;--node-line:#6b4a3e;--hover:#2a1913;--body:#e6d8cf;--glow2:#2a150d;--okbg:rgba(76,217,138,.16);--badbg:rgba(255,122,122,.16)}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--cream);color:var(--ink);overflow:hidden;transition:background .3s,color .3s;font-family:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+.announce{background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;gap:1vw;padding:.55vh 2vw;font-size:clamp(.68rem,1vw,.9rem);flex-wrap:wrap;text-align:center}
+.announce .pill-dark{background:var(--pillbg);padding:.2em .8em;border-radius:99px;font-weight:700}
+.announce .sep{width:1px;height:1.2em;background:rgba(255,255,255,.7)}
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:1.2vw;padding:1vh 2.5vw;background:var(--cream);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center}.wordmark{font-weight:800;font-size:1.4rem;letter-spacing:-.05em;text-transform:uppercase}.wordmark i{font-style:normal;color:var(--orange);margin:0 .04em}
+nav{display:flex;gap:.1vw;flex:1;min-width:0;justify-content:center}
+nav button{background:none;border:0;font:inherit;font-weight:500;font-size:clamp(.7rem,.95vw,.9rem);padding:.45em .7em;border-radius:99px;color:var(--ink);cursor:pointer;white-space:nowrap}
+nav button:hover{background:var(--hover)}nav button.active{background:var(--peach);color:var(--orange-d);font-weight:700}
+.actions{display:flex;align-items:center;gap:.5vw}
+.theme svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme .sun{display:none}:root[data-theme="dark"] .theme .sun{display:block}:root[data-theme="dark"] .theme .moon{display:none}
+.btn-orange{background:var(--orange);color:#fff;border:0;border-radius:99px;padding:.6em 1.2em;font:inherit;font-weight:700;font-size:clamp(.78rem,1vw,.95rem);cursor:pointer;white-space:nowrap}
+.btn-orange:hover{background:var(--orange-d)}
+.round{width:2.4rem;height:2.4rem;border-radius:50%;border:0;background:var(--btn-dark);color:#fff;cursor:pointer;font:inherit;font-size:1.1rem;display:flex;align-items:center;justify-content:center}
+.counter{background:var(--btn-dark);color:#fff;border-radius:99px;padding:0 .9em;height:2.4rem;display:flex;align-items:center;font-weight:600;font-size:.85rem;white-space:nowrap}
+.bar{position:absolute;left:0;bottom:-1px;height:4px;background:var(--orange);width:0;transition:width .3s}
+.deck{position:relative;flex:1;min-height:0;background:radial-gradient(circle at 94% 8%,var(--peach) 0,transparent 30%),radial-gradient(circle at 4% 98%,var(--glow2) 0,transparent 26%),var(--cream)}
+.slide{position:absolute;inset:0;padding:2.2vh 6vw 2.8vh;display:none;flex-direction:column;justify-content:center;gap:1.5vh;animation:fade .3s ease;overflow:hidden}
+.slide.active{display:flex}@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fit{display:flex;flex-direction:column;gap:inherit;align-items:inherit;justify-content:center;transform-origin:top left}
+h1{font-size:clamp(2.4rem,6vw,4.6rem);line-height:1.05;font-weight:800;letter-spacing:-.04em}h1 .hl{color:var(--orange)}
+h2{font-size:clamp(1.6rem,3.3vw,2.6rem);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+h2::after{content:"";display:block;width:3.4rem;height:.32rem;border-radius:99px;background:var(--orange);margin-top:.45em}
+h3{font-size:clamp(1.05rem,1.8vw,1.45rem);font-weight:700;margin-bottom:.35em;display:flex;align-items:center;gap:.5em}
+h3::before{content:"";width:.7em;height:.7em;border-radius:50%;background:var(--orange);flex:none}
+p,li{font-size:clamp(1rem,1.65vw,1.3rem);line-height:1.4;color:var(--body)}b{color:var(--ink)}
+.sub{color:var(--muted);font-size:clamp(1.05rem,2.1vw,1.6rem)}
+ul{list-style:none;display:flex;flex-direction:column;gap:.8vh}
+li{padding-left:1.5em;position:relative}li::before{content:"";position:absolute;left:0;top:.45em;width:.75em;height:.75em;border-radius:50%;background:var(--peach);border:2px solid var(--orange)}
+code{font-family:"JetBrains Mono",Consolas,monospace;background:var(--peach);color:var(--orange-d);padding:.08em .4em;border-radius:7px;font-size:.88em}
+pre{background:var(--code-bg);border-radius:16px;padding:1.4vh 1.4vw;overflow:hidden;font-family:"JetBrains Mono",Consolas,monospace;font-size:clamp(.72rem,1.15vw,.98rem);line-height:1.5;color:#f6ebe2;box-shadow:0 8px 22px rgba(30,11,8,.14)}
+pre .k{color:#ff8a5c}pre .s{color:#9be3a5}pre .n{color:#ffc46b}pre .c{color:#9a8880}
+.grid{display:grid;gap:1.5vw;grid-template-columns:1fr 1fr;align-items:stretch}.grid.g3{grid-template-columns:repeat(3,1fr)}.grid.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.6vh 1.4vw;box-shadow:0 7px 20px rgba(30,11,8,.05)}
+.card p,.card li{font-size:clamp(.88rem,1.35vw,1.1rem)}.card.ok{border-top:5px solid var(--ok)}.card.warn{border-top:5px solid var(--warn)}
+.tag{display:inline-flex;align-items:center;gap:.4em;font-size:.8rem;font-weight:700;padding:.3em 1em;border-radius:99px;margin-bottom:.5em;background:var(--peach);color:var(--orange-d);align-self:flex-start}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.practice{background:var(--btn-dark);color:#fff}
+.flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.7vw}
+.node{background:var(--card);border:2px solid var(--node-line);border-radius:13px;padding:1.1vh 1vw;text-align:center;font-weight:700;font-size:clamp(.78rem,1.35vw,1.08rem);color:var(--ink);min-width:8em}
+.node small{display:block;color:var(--muted);font-weight:400;font-size:.76em;margin-top:.3em}.node.m{border-color:var(--orange);background:var(--peach)}.node.o{background:var(--orange);border-color:var(--orange);color:#fff}.node.o small{color:#fff}
+.arrow{color:var(--orange);font-size:1.7rem;font-weight:800}
+.note{background:var(--peach);border-left:6px solid var(--orange);padding:1.2vh 1.4vw;border-radius:11px;font-size:clamp(.9rem,1.45vw,1.18rem);color:var(--body)}
+.big{font-size:clamp(1.25rem,2.5vw,1.9rem);text-align:center;font-weight:700;line-height:1.3}
+.center{text-align:center;align-items:center}.center .fit{align-items:center}.center .tag{align-self:center}
+.steps{counter-reset:step;display:grid;grid-template-columns:repeat(2,1fr);gap:1vh 1.5vw}
+.steps div{counter-increment:step;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:1vh 1vw;font-size:clamp(.9rem,1.3vw,1.08rem);color:var(--body)}
+.steps div:before{content:counter(step);display:inline-flex;align-items:center;justify-content:center;background:var(--orange);color:white;border-radius:50%;width:1.7em;height:1.7em;font-weight:800;margin-right:.6em}
+.kicker{color:var(--orange-d);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.78rem}
+@media(max-width:1100px){nav{display:none}}
+@media(max-width:850px){.grid,.grid.g3,.grid.g4,.steps{grid-template-columns:1fr}.slide{justify-content:flex-start;overflow:auto}.top{padding:.8vh 2vw}}
+@media print{html,body{overflow:visible;height:auto}body{display:block}.announce,.top{display:none}.deck{position:static}.slide{position:static;display:flex!important;page-break-after:always;height:100vh;animation:none}.fit{zoom:1!important;width:100%!important}}
+</style>
+</head>
+<body>
+<div class="announce"><span class="pill-dark">CLASE BPA ⚙️</span><span>Automatización de procesos <b style="color:#fff">con IA</b></span><span class="sep"></span><span>Clase 3: Anatomía de un workflow</span></div>
+<header class="top">
+  <div class="logo"><span class="wordmark">BPA<i>|</i>Flujos</span></div>
+  <nav id="nav"></nav>
+  <div class="actions">
+    <button class="round theme" id="theme" title="Cambiar tema (T)" aria-label="Cambiar tema"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button class="round" id="prev" aria-label="Anterior">←</button><button class="btn-orange" id="next">Siguiente →</button><div class="counter" id="count"></div>
+  </div><div class="bar" id="bar"></div>
+</header>
+<main class="deck" id="deck">
+
+<section class="slide center">
+  <span class="tag">Clase 3 · Taller guiado</span>
+  <h1>Anatomía de un <span class="hl">workflow</span></h1>
+  <p class="sub">Nodos, conexiones y flujo de datos en n8n</p>
+  <p class="sub" style="font-size:1rem">Hoy vamos a construir, ejecutar, mirar los datos y modificar el workflow.</p>
+  <p class="note">Dinámica: explicación breve → n8n → volvemos a las diapositivas → nueva iteración.</p>
+</section>
+
+<section class="slide">
+  <span class="tag">Objetivo de la clase</span><h2>Menos teoría. Más laboratorio.</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Construir</h3><p>Crear un workflow desde cero y conectar nodos.</p></div>
+    <div class="card"><h3>Observar</h3><p>Ejecutar y revisar qué datos entran y salen de cada nodo.</p></div>
+    <div class="card"><h3>Modificar</h3><p>Agregar lógica y transformar los datos para resolver un caso.</p></div>
+  </div>
+  <p class="big">Caso de trabajo: <span style="color:var(--orange)">procesar pedidos</span></p>
+  <p class="note">No buscamos memorizar botones: buscamos entender qué hace cada paso con los datos.</p>
+</section>
+
+<section class="slide">
+  <span class="tag">Idea clave</span><h2>Un workflow es una secuencia de pasos</h2>
+  <p>Un workflow representa visualmente una tarea automatizada. Cada nodo cumple una función y las conexiones indican por dónde continúa la ejecución y cómo viajan los datos.</p>
+  <div class="flow">
+    <div class="node o">Inicio<small>Trigger</small></div><span class="arrow">→</span>
+    <div class="node">Procesar<small>Transformación</small></div><span class="arrow">→</span>
+    <div class="node m">Decidir<small>Condición</small></div><span class="arrow">→</span>
+    <div class="node o">Resultado<small>Salida</small></div>
+  </div>
+  <p class="note">En n8n, el canvas muestra el recorrido. La ejecución nos permite comprobar qué ocurrió realmente.</p>
+</section>
+
+<section class="slide">
+  <span class="tag">Anatomía de un nodo</span><h2>¿Qué mirar cuando seleccionamos un nodo?</h2>
+  <div class="grid">
+    <div class="card"><h3>El cuerpo</h3><p>Ícono y nombre: identifica el servicio o la función que realiza.</p></div>
+    <div class="card"><h3>Entrada · Input</h3><p>Datos que recibe desde el nodo anterior. Revisá qué campos llegaron.</p></div>
+    <div class="card"><h3>Salida · Output</h3><p>Datos que entrega al siguiente nodo. Comparalos con la entrada.</p></div>
+    <div class="card"><h3>Estado</h3><p>No ejecutado, ejecución exitosa o error. Es una pista para depurar.</p></div>
+  </div>
+  <p class="note">Regla del laboratorio: después de cada ejecución, abrí un nodo y mirá Input y Output. No avances a ciegas.</p>
+</section>
+
+<section class="slide">
+  <span class="tag practice">PRÁCTICA 1 · Abrimos n8n</span><h2>Crear nuestro primer recorrido</h2>
+  <div class="steps">
+    <div>Creá un workflow nuevo y poné un nombre: <b>Laboratorio – Pedidos</b>.</div>
+    <div>Agregá un <b>Manual Trigger</b> para iniciar las pruebas manualmente.</div>
+    <div>Agregá un nodo <b>Edit Fields</b> (Set) conectado al trigger.</div>
+    <div>Ejecutá el workflow y observá el resultado de cada nodo.</div>
+  </div>
+  <div class="flow"><div class="node o">Manual Trigger</div><span class="arrow">→</span><div class="node m">Edit Fields</div></div>
+  <p class="note">PAUSA EN n8n: no sigas hasta que el workflow ejecute sin errores. Volvemos acá cuando esté creado.</p>
+</section>
+
+<section class="slide">
+  <span class="tag">Puesta en común</span><h2>¿Qué ocurrió en esa ejecución?</h2>
+  <div class="grid">
+    <div class="card"><h3>En el canvas</h3><p>¿Qué nodo inició la ejecución? ¿Qué nodo quedó después? ¿Qué indica el estado visual?</p></div>
+    <div class="card"><h3>En los datos</h3><p>¿El trigger entregó información? ¿Qué aparece en el Input de Edit Fields? ¿Qué aparece en su Output?</p></div>
+  </div>
+  <p class="big">Una conexión no es decoración: define <span style="color:var(--orange)">el camino de los datos</span>.</p>
+</section>
+
+<section class="slide">
+  <span class="tag">Nodos según su función</span><h2>Tres familias para orientarnos</h2>
+  <div class="grid g3">
+    <div class="card"><span class="tag">Trigger</span><h3>Disparar</h3><p>Inicia el workflow cuando ocurre algo o cuando lo ejecutamos.</p><p><b>Ejemplo:</b> Manual Trigger.</p></div>
+    <div class="card"><span class="tag">Action</span><h3>Actuar</h3><p>Realiza una operación: consulta, envía o modifica algo en un servicio.</p><p><b>Ejemplo:</b> enviar un mensaje.</p></div>
+    <div class="card"><span class="tag">Transform</span><h3>Transformar</h3><p>Prepara, organiza o modifica los datos que circulan.</p><p><b>Ejemplo:</b> Edit Fields.</p></div>
+  </div>
+  <p class="note">En esta clase vamos a concentrarnos en la tercera familia y en los nodos que controlan el recorrido.</p>
+</section>
+
+<section class="slide">
+  <span class="tag">Edit Fields · Set</span><h2>Primero: dar forma a los datos</h2>
+  <p>Edit Fields permite crear, modificar o eliminar campos. Lo usamos para renombrar, calcular o limpiar información antes de pasarla a otro nodo.</p>
+  <pre>{
+  <span class="k">"cliente"</span>: <span class="s">"Lucía"</span>,
+  <span class="k">"producto"</span>: <span class="s">"Teclado"</span>,
+  <span class="k">"cantidad"</span>: <span class="n">2</span>,
+  <span class="k">"precio"</span>: <span class="n">15000</span>
+}</pre>
+  <p class="note">PRÁCTICA 2 EN n8n: en Edit Fields creá esos cuatro campos. Ejecutá y verificá que aparezcan en Output.</p>
+</section>
+
+<section class="slide">
+  <span class="tag practice">PRÁCTICA 2 · Iteración</span><h2>Modificar sin perder el control</h2>
+  <div class="steps">
+    <div>En Edit Fields agregá un campo <code>total</code>.</div>
+    <div>Usá una expresión que multiplique <code>cantidad</code> por <code>precio</code>.</div>
+    <div>Ejecutá nuevamente el workflow.</div>
+    <div>Compará Input y Output: ¿qué campo nuevo apareció?</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Antes</h3><p><code>cantidad</code> y <code>precio</code> por separado.</p></div>
+    <div class="card ok"><h3>Después</h3><p><code>total = cantidad × precio</code></p></div>
+  </div>
+  <p class="note">PAUSA EN n8n: resolvé la expresión y comprobá el valor. Si no coincide, revisá los nombres de los campos y el tipo de dato.</p>
+</section>
+
+<section class="slide">
+  <span class="tag">IF</span><h2>Ahora el workflow tiene que decidir</h2>
+  <p>IF evalúa una condición por cada item y lo envía por una de dos salidas: <b>true</b> o <b>false</b>.</p>
+  <div class="flow">
+    <div class="node">Pedido<small>total = 30.000</small></div><span class="arrow">→</span><div class="node m">IF<small>¿total > 10.000?</small></div>
+  </div>
+  <div class="grid">
+    <div class="card ok"><h3>True</h3><p>La condición se cumple. El pedido supera los $10.000.</p></div>
+    <div class="card warn"><h3>False</h3><p>La condición no se cumple. El pedido es de $10.000 o menos.</p></div>
+  </div>
+  <p class="note">Importante: si entran varios items, cada uno se evalúa individualmente. Pueden salir por ramas distintas.</p>
+</section>
+
+<section class="slide">
+  <span class="tag practice">PRÁCTICA 3 · Decisión</span><h2>Agregar un IF al workflow</h2>
+  <div class="steps">
+    <div>Conectá un nodo <b>IF</b> después de Edit Fields.</div>
+    <div>Configurá la condición para comprobar si <code>total</code> es mayor que <code>10000</code>.</div>
+    <div>Ejecutá con un total de $30.000 y observá la rama utilizada.</div>
+    <div>Cambiá los datos para obtener un total de $8.000 y ejecutá otra vez.</div>
+  </div>
+  <div class="flow"><div class="node">Edit Fields</div><span class="arrow">→</span><div class="node m">IF</div><span class="arrow">↗</span><div class="node o">True</div><span class="arrow">↘</span><div class="node">False</div></div>
+  <p class="note">PAUSA EN n8n: ejecutá los dos escenarios. No alcanza con que el nodo esté conectado: hay que probar ambas salidas.</p>
+</section>
+
+<section class="slide">
+  <span class="tag">Switch</span><h2>¿Y si hay más de dos caminos?</h2>
+  <p>Switch deriva los items según el valor o las reglas configuradas. Es útil cuando hay tres o más categorías y evita encadenar muchos IF.</p>
+  <div class="flow">
+    <div class="node">Pedido<small>tipo</small></div><span class="arrow">→</span><div class="node m">Switch</div>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>Express</h3><p>Salida para pedidos urgentes.</p></div>
+    <div class="card"><h3>Normal</h3><p>Salida para pedidos habituales.</p></div>
+    <div class="card"><h3>Retiro</h3><p>Salida para retirar en local.</p></div>
+  </div>
+  <p class="note">PRÁCTICA EN n8n: agregá un campo <code>tipo</code> y probá cómo Switch deriva el pedido según su valor.</p>
+</section>
+
+<section class="slide">
+  <span class="tag">Aggregate</span><h2>De muchos items a un conjunto</h2>
+  <p>Aggregate toma varios items separados y los agrupa en uno solo, generalmente consolidando valores en una lista o array.</p>
+  <div class="flow">
+    <div class="node">Item 1</div><div class="node">Item 2</div><div class="node">Item 3</div><span class="arrow">→</span><div class="node m">Aggregate</div><span class="arrow">→</span><div class="node o">Un item<small>con una lista</small></div>
+  </div>
+  <p class="note">PRÁCTICA EN n8n: trabajá con varios items de prueba y agrupá un campo común en una lista. Inspeccioná el Output para comprobar la estructura resultante.</p>
+</section>
+
+<section class="slide">
+  <span class="tag">Merge</span><h2>Volver a unir dos caminos</h2>
+  <p>Merge combina datos provenientes de dos ramas distintas. Puede servir para reunir información o cruzar datos de dos fuentes.</p>
+  <div class="flow">
+    <div class="node">Rama A<small>Datos del pedido</small></div><span class="arrow">↘</span><div class="node m">Merge</div><span class="arrow">→</span><div class="node o">Salida unificada</div>
+  </div>
+  <div class="flow"><div class="node">Rama B<small>Datos del cliente</small></div><span class="arrow">↗</span></div>
+  <p class="note">PRÁCTICA EN n8n: construí dos ramas y conectalas a Merge. Revisá cómo queda la salida y qué datos se conservaron.</p>
+</section>
+
+<section class="slide">
+  <span class="tag">Wait</span><h2>No todo tiene que pasar inmediatamente</h2>
+  <p>Wait pausa la ejecución durante un tiempo, hasta una fecha/hora o hasta que ocurra una condición externa. Después continúa con los mismos datos.</p>
+  <div class="flow">
+    <div class="node">Pedido recibido</div><span class="arrow">→</span><div class="node m">Wait<small>Esperar</small></div><span class="arrow">→</span><div class="node o">Continuar</div>
+  </div>
+  <p class="note">PRÁCTICA EN n8n: agregá un Wait con una pausa breve. Ejecutá y observá que la ejecución queda esperando y luego continúa.</p>
+</section>
+
+<section class="slide">
+  <span class="tag practice">DESAFÍO INTEGRADOR</span><h2>Construimos el workflow completo</h2>
+  <p>Volvemos al caso de pedidos. Ahora cada nodo tiene que cumplir una función real dentro del recorrido.</p>
+  <div class="flow">
+    <div class="node o">Trigger</div><span class="arrow">→</span><div class="node">Edit Fields</div><span class="arrow">→</span><div class="node m">IF</div><span class="arrow">→</span><div class="node">Switch</div><span class="arrow">→</span><div class="node o">Resultado</div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Requisitos</h3><ul><li>Crear los datos de un pedido.</li><li>Calcular el total con una expresión.</li><li>Separar pedidos según el monto.</li><li>Clasificar el tipo de entrega.</li></ul></div>
+    <div class="card"><h3>Comprobación</h3><ul><li>Ejecutar más de un escenario.</li><li>Inspeccionar Input y Output.</li><li>Identificar por qué rama pasó cada item.</li><li>Corregir si algún dato no llega como esperábamos.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide">
+  <span class="tag">Cierre</span><h2>Antes de darlo por terminado</h2>
+  <div class="grid">
+    <div class="card ok"><h3>Checklist técnico</h3><ul><li>El trigger inicia el workflow.</li><li>Los nodos están conectados correctamente.</li><li>Edit Fields transforma datos.</li><li>IF y/o Switch controlan el recorrido.</li><li>La ejecución termina con el resultado esperado.</li></ul></div>
+    <div class="card"><h3>Preguntas para pensar</h3><ul><li>¿En qué nodo cambió la estructura de los datos?</li><li>¿Qué condición determinó la rama?</li><li>¿Cómo detectarías dónde se produjo un error?</li><li>¿Qué cambiarías si mañana agregamos otra categoría?</li></ul></div>
+  </div>
+  <p class="big">El objetivo es poder explicar <span style="color:var(--orange)">qué entra, qué hace y qué sale</span> de cada nodo.</p>
+</section>
+
+</main>
+<script>
+{
+const slides=[...document.querySelectorAll('.slide')];
+slides.forEach(sl=>{const w=document.createElement('div');w.className='fit';while(sl.firstChild)w.appendChild(sl.firstChild);sl.appendChild(w)});
+function fit(sl){const w=sl.querySelector('.fit');if(!w)return;if(innerWidth<850){w.style.zoom=1;return}let z=1;w.style.zoom=z;const over=()=>sl.scrollHeight>sl.clientHeight+1||sl.scrollWidth>sl.clientWidth+1;while(over()&&z>.48){z=Math.round((z-.025)*1000)/1000;w.style.zoom=z}}
+const sections=[{name:'Inicio',from:1,to:2},{name:'Anatomía',from:3,to:4},{name:'Primer flujo',from:5,to:7},{name:'Transformar',from:8,to:9},{name:'Decidir',from:10,to:11},{name:'Más nodos',from:12,to:15},{name:'Desafío',from:16,to:17}];
+let i=0;const bar=document.getElementById('bar'),count=document.getElementById('count'),nav=document.getElementById('nav');
+sections.forEach(s=>{const b=document.createElement('button');b.textContent=s.name;b.onclick=()=>show(s.from-1);nav.appendChild(b)});
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('active',k===i));fit(slides[i]);bar.style.width=((i+1)/slides.length*100)+'%';count.textContent=(i+1)+' / '+slides.length;[...nav.children].forEach((b,k)=>b.classList.toggle('active',i+1>=sections[k].from&&i+1<=sections[k].to));try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+function toggleTheme(){const r=document.documentElement,x=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',x);try{localStorage.setItem('bpa-theme',x)}catch(e){}}
+document.getElementById('theme').onclick=toggleTheme;document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1)}else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);else if(e.key.toLowerCase()==='t')toggleTheme();else if(e.key.toLowerCase()==='f'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(err){}}});
+show((parseInt(location.hash.slice(1))||1)-1);window.addEventListener('resize',()=>fit(slides[i]));if(document.fonts?.ready)document.fonts.ready.then(()=>fit(slides[i]));
+}
+</script>
+</body>
+</html>
