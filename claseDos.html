@@ -139,34 +139,232 @@ td:first-child{font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;c
 <section class="slide">
   <span class="tag">Concepto</span>
   <h2>La fórmula del ROI</h2>
-  <p class="big"><code>ROI = (Beneficio neto / Costo de la inversión) × 100</code></p>
+  <p class="big"><code>ROI = (Beneficio incremental − Inversión inicial) / Inversión inicial × 100</code></p>
   <div class="grid">
-    <div class="card"><h3>Costo de inversión</h3><p>Lo que cuesta poner la automatización en marcha y mantenerla: herramientas, horas de armado y mantenimiento.</p></div>
-    <div class="card ok"><h3>Beneficio neto</h3><p>Lo que se gana o se ahorra, <b>menos</b> lo que costó lograrlo.</p></div>
+    <div class="card"><h3>Beneficio incremental</h3><p>La diferencia económica entre trabajar <b>con</b> automatización y trabajar <b>sin</b> ella, para el mismo proceso y período.</p></div>
+    <div class="card ok"><h3>Costo de automatización</h3><p>La inversión inicial de puesta en marcha. Los costos recurrentes (software, operación y mantenimiento) deben incluirse al comparar los dos escenarios.</p></div>
   </div>
-  <p class="note"><b>Ejemplo:</b> si invertís $200 y el beneficio neto es $300, el ROI es (300 / 200) × 100 = <b>150%</b>.</p>
+  <p class="note"><b>Clave:</b> primero calculá cuánto mejora el resultado respecto del escenario manual. Después descontá los costos propios de automatizar. No cuentes dos veces un mismo costo.</p>
 </section>
 
 <!-- 5 -->
 <section class="slide">
   <span class="tag">Concepto</span>
   <h2>¿Cuándo es rentable?</h2>
-  <p class="big">Es rentable cuando el ROI es un <b>porcentaje positivo</b><br><span style="color:var(--orange-d)">y supera el costo de oportunidad</span>.</p>
-  <div class="card ok"><span class="tag ok">Tip</span>
-    <p><b>El "ROI oculto":</b> a veces un workflow apenas empata en plata ($0 de ganancia directa), pero libera al dueño del negocio para cerrar ventas o mejorar el producto. Ahí, la escalabilidad ganada hace que la inversión sea muy rentable a largo plazo.</p></div>
+  <p class="big">Una inversión es rentable cuando el <b>ROI es mayor que 0%</b>.</p>
+  <div class="grid g3">
+    <div class="card bad"><span class="tag bad">ROI negativo</span><p>La ganancia neta es negativa: <b>perdés dinero</b>.</p></div>
+    <div class="card"><span class="tag">ROI = 0%</span><p>Estás en equilibrio: <b>recuperás exactamente lo invertido</b>.</p></div>
+    <div class="card ok"><span class="tag ok">ROI positivo</span><p>La ganancia neta es positiva: <b>obtenés un excedente</b>.</p></div>
+  </div>
+  <p class="note">Una automatización rentable ya genera un resultado positivo. Pero su potencial no termina en el ahorro: también libera tiempo y capacidad del equipo. Si ese tiempo se aprovecha para atender más clientes, generar ventas, mejorar el servicio o realizar tareas de mayor valor, puede producir beneficios adicionales. La clave es planificar cómo se va a utilizar esa capacidad liberada.</p>
 </section>
 
 <!-- 6 -->
 <section class="slide">
-  <span class="tag">Umbrales</span>
-  <h2>El punto de equilibrio (break-even)</h2>
-  <p>Es el momento exacto en el que el <b>ahorro acumulado iguala el costo de implementación</b>.</p>
-  <div class="flow">
-    <div class="node o">Costo de implementación<small>Lo que invertiste</small></div><span class="arrow">=</span>
-    <div class="node m">Ahorro acumulado<small>Lo que ya recuperaste</small></div><span class="arrow">→</span>
-    <div class="node o">Break-even<small>Desde acá, todo es ganancia</small></div>
+  <span class="tag">Interpretación</span>
+  <h2>¿Qué significa cada porcentaje?</h2>
+  <p>Supongamos que la inversión inicial es de <b>$200</b>. El porcentaje de ROI expresa la ganancia neta como proporción de esos $200. La tabla muestra distintos resultados posibles:</p>
+  <table>
+    <tr><th>ROI</th><th>Ganancia neta</th><th>Resultado</th></tr>
+    <tr><td>-20%</td><td>-$40</td><td>Perdés $40</td></tr>
+    <tr><td>0%</td><td>$0</td><td>Recuperás lo invertido, sin ganancia</td></tr>
+    <tr><td>50%</td><td>$100</td><td>Ganás $100 además de recuperar la inversión</td></tr>
+    <tr><td>100%</td><td>$200</td><td>Ganás un monto igual a lo invertido</td></tr>
+    <tr><td>150%</td><td>$300</td><td>Ganás 1,5 veces lo invertido</td></tr>
+  </table>
+  <p class="note"><b>Clave:</b> el 100% no es el umbral de rentabilidad. Una inversión con ROI de 20% o 50% también es rentable.</p>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <span class="tag">Interpretación</span>
+  <h2>El ROI se calcula sobre la inversión inicial</h2>
+  <p>Si la inversión inicial fue de <b>$500.000</b>, cada porcentaje indica cuánto beneficio neto se generó en relación con esos $500.000.</p>
+  <table>
+    <tr><th>ROI</th><th>Beneficio neto</th><th>Qué representa</th></tr>
+    <tr><td>50%</td><td>$250.000</td><td>Ganaste la mitad de lo invertido</td></tr>
+    <tr><td>100%</td><td>$500.000</td><td>Ganaste el equivalente a lo invertido</td></tr>
+    <tr><td>150%</td><td>$750.000</td><td>Ganaste una vez y media lo invertido</td></tr>
+    <tr><td>200%</td><td>$1.000.000</td><td>Ganaste el doble de lo invertido</td></tr>
+  </table>
+  <div class="card ok">
+    <h3>Ejemplo: ROI del 150%</h3>
+    <p>Invertiste $500.000 y generaste $750.000 de beneficio neto. Además de recuperar los $500.000 iniciales, obtuviste $750.000 de ganancia. El resultado total generado es $1.250.000.</p>
   </div>
-  <p class="note">Antes del break-even todavía estás recuperando la inversión. Después, cada ejecución suma.</p>
+  <p class="note">El ROI del 150% no significa que el resultado total sea el 150% de la inversión: significa que la <b>ganancia neta</b> equivale al 150% de la inversión inicial.</p>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <span class="tag">ROI y recuperación</span>
+  <h2>ROI y Payback responden preguntas distintas</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Payback</h3>
+      <p>¿Cuánto tiempo tarda el proyecto en recuperar la inversión inicial?</p>
+      <p class="big">Mide un <b>plazo</b>.</p>
+    </div>
+    <div class="card ok">
+      <h3>ROI</h3>
+      <p>¿Qué beneficio neto generó la inversión en el período analizado?</p>
+      <p class="big">Mide un <b>rendimiento porcentual</b>.</p>
+    </div>
+  </div>
+  <p class="note">Una vez recuperada la inversión, el ROI no deja de calcularse: se sigue midiendo el rendimiento acumulado durante el período que quieras evaluar.</p>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <span class="tag">Ejemplo práctico</span>
+  <h2>Recuperar la inversión no es lo mismo que medir el ROI</h2>
+  <p>Una automatización cuesta <b>$500.000</b> de implementación y genera <b>$100.000 de beneficio neto operativo por mes</b>, después de sus costos recurrentes.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>Payback</h3>
+      <p class="big">$500.000 ÷ $100.000</p>
+      <p>La inversión se recupera en <b>5 meses</b>.</p>
+    </div>
+    <div class="card ok">
+      <h3>ROI al finalizar 12 meses</h3>
+      <p class="big">( $1.200.000 − $500.000 ) ÷ $500.000 × 100</p>
+      <p><b>ROI = 140%</b></p>
+    </div>
+  </div>
+  <p class="note">A los 5 meses, los beneficios acumulados igualan la inversión: ROI = 0%. Al mes 12, el proyecto ya recuperó la inversión y generó otros $700.000 de beneficio neto: ROI acumulado = 140%.</p>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <span class="tag">Cómo medir el beneficio</span>
+  <h2>El beneficio real es la diferencia</h2>
+  <p>No alcanza con medir cuánto produce el proceso automatizado. Hay que compararlo con lo que habría producido <b>sin automatización</b>.</p>
+  <div class="grid">
+    <div class="card">
+      <span class="tag">Escenario A</span>
+      <h3>Sin automatización</h3>
+      <p>¿Cuánto cuesta, cuánto tarda y qué resultados obtiene hoy el proceso manual?</p>
+    </div>
+    <div class="card ok">
+      <span class="tag ok">Escenario B</span>
+      <h3>Con automatización</h3>
+      <p>¿Cuánto cuesta, cuánto tarda y qué resultados obtiene el mismo proceso automatizado?</p>
+    </div>
+  </div>
+  <p class="big">Beneficio incremental = <span style="color:var(--orange-d)">resultado con automatización − resultado sin automatización</span></p>
+  <p class="note">Compará el mismo volumen de trabajo y el mismo período. Si cambian los pedidos, los precios o la demanda, separá esos efectos para no atribuirlos automáticamente a la herramienta.</p>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <span class="tag">Ejemplo práctico</span>
+  <h2>Comparemos el mismo proceso</h2>
+  <p>Un negocio procesa <b>500 pedidos por mes</b>. Comparamos el costo de procesarlos manualmente y con automatización.</p>
+  <table>
+    <tr><th>Concepto mensual</th><th>Sin automatizar</th><th>Con automatización</th></tr>
+    <tr><td>Trabajo operativo</td><td>$200.000</td><td>$25.000</td></tr>
+    <tr><td>Errores y reclamos</td><td>$30.000</td><td>$5.000</td></tr>
+    <tr><td>Herramientas / operación</td><td>$0</td><td>$20.000</td></tr>
+    <tr><td><b>Costo total</b></td><td><b>$230.000</b></td><td><b>$50.000</b></td></tr>
+  </table>
+  <p class="note">La diferencia es de <b>$180.000 por mes</b>. Ese es el beneficio económico del cambio operativo, antes de recuperar el costo inicial de implementación.</p>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <span class="tag">Cálculo del ROI</span>
+  <h2>¿Cuánto rindió la automatización?</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Beneficio incremental mensual</h3>
+      <p class="big">$180.000</p>
+      <p>Ahorro mensual frente al escenario manual, incluyendo los costos operativos de la solución automatizada.</p>
+    </div>
+    <div class="card">
+      <h3>Implementación inicial</h3>
+      <p class="big">$50.000</p>
+      <p>Costo de puesta en marcha, considerado por separado.</p>
+    </div>
+  </div>
+  <p class="big"><code>ROI = (180.000 − 50.000) / 50.000 × 100</code></p>
+  <p class="big"><span style="color:var(--orange-d)">ROI = 260%</span></p>
+  <p class="note">En este ejemplo, el primer mes deja $130.000 de beneficio después de cubrir la implementación. Para evaluar períodos más largos, sumá los beneficios y costos correspondientes a esos mismos períodos.</p>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <span class="tag">Qué incluir</span>
+  <h2>No todo el beneficio es un ahorro</h2>
+  <div class="grid g3">
+    <div class="card">
+      <h3>Ahorro directo</h3>
+      <p>Menos horas de carga manual, menos tareas repetidas y menor costo operativo.</p>
+    </div>
+    <div class="card">
+      <h3>Calidad</h3>
+      <p>Menos errores, reprocesos, demoras y reclamos.</p>
+    </div>
+    <div class="card ok">
+      <h3>Más capacidad</h3>
+      <p>Procesar más pedidos con los mismos recursos y responder más rápido.</p>
+    </div>
+  </div>
+  <p class="note">También puede haber más ventas si el tiempo liberado se usa efectivamente para atender clientes. Contabilizá el margen adicional atribuible a esa mejora, no toda la facturación.</p>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <span class="tag">Ejemplo paso a paso · 1 de 2</span>
+  <h2>Primero: recuperar lo que invertimos</h2>
+  <p>Imaginá que implementar una automatización cuesta <b>$500.000</b> y que, después de pagar sus gastos mensuales, nos permite ahorrar <b>$100.000 por mes</b>.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>¿Cuánto recuperamos?</h3>
+      <p class="big">$100.000 por mes</p>
+      <p>Ese ahorro se va acumulando mes a mes.</p>
+    </div>
+    <div class="card">
+      <h3>¿Cuánto habíamos puesto?</h3>
+      <p class="big">$500.000</p>
+      <p>Es el costo inicial que queremos recuperar.</p>
+    </div>
+  </div>
+  <table>
+    <tr><th>Al terminar...</th><th>Ahorro acumulado</th><th>¿Cuánto falta recuperar?</th></tr>
+    <tr><td>Mes 1</td><td>$100.000</td><td>$400.000</td></tr>
+    <tr><td>Mes 2</td><td>$200.000</td><td>$300.000</td></tr>
+    <tr><td>Mes 3</td><td>$300.000</td><td>$200.000</td></tr>
+    <tr><td>Mes 4</td><td>$400.000</td><td>$100.000</td></tr>
+    <tr><td>Mes 5</td><td>$500.000</td><td>$0</td></tr>
+  </table>
+  <p class="note"><b>Al terminar el mes 5 recuperamos lo que habíamos invertido.</b> A ese momento lo llamamos punto de equilibrio de la inversión.</p>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <span class="tag">Ejemplo paso a paso · 2 de 2</span>
+  <h2>Ahora sí: ¿qué nos dice el ROI?</h2>
+  <p>El ROI nos muestra, en porcentaje, cuánto ganamos o perdimos en relación con los <b>$500.000 iniciales</b>.</p>
+  <table>
+    <tr><th>Momento</th><th>Ahorro acumulado</th><th>ROI acumulado</th><th>¿Qué pasó?</th></tr>
+    <tr><td>Mes 1</td><td>$100.000</td><td>−80%</td><td>Todavía falta recuperar</td></tr>
+    <tr><td>Mes 2</td><td>$200.000</td><td>−60%</td><td>Todavía falta recuperar</td></tr>
+    <tr><td>Mes 3</td><td>$300.000</td><td>−40%</td><td>Todavía falta recuperar</td></tr>
+    <tr><td>Mes 4</td><td>$400.000</td><td>−20%</td><td>Todavía falta recuperar</td></tr>
+    <tr style="background:var(--okbg)"><td>Mes 5</td><td>$500.000</td><td><b>0%</b></td><td><b>Recuperamos lo invertido</b></td></tr>
+    <tr><td>Mes 6</td><td>$600.000</td><td>+20%</td><td>Ya hay $100.000 extra</td></tr>
+  </table>
+  <div class="grid">
+    <div class="card">
+      <h3>ROI = 0%</h3>
+      <p>Recuperamos exactamente los $500.000. Todavía no ganamos dinero por encima de esa inversión.</p>
+    </div>
+    <div class="card ok">
+      <h3>ROI positivo</h3>
+      <p>Recuperamos la inversión y además quedó un excedente.</p>
+    </div>
+  </div>
+  <p class="note"><b>Para recordar:</b> el Payback nos dice <b>cuánto tardamos</b> en recuperar la inversión (5 meses). El ROI nos dice <b>qué resultado obtuvimos</b> en el período analizado. En este ejemplo, cuando el ROI acumulado llega a 0%, también llegamos al punto de equilibrio de la inversión.</p>
 </section>
 
 <!-- 7 -->
@@ -186,7 +384,7 @@ td:first-child{font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;c
   <h2>El costo de oportunidad</h2>
   <p>Es el argumento más fuerte. La pregunta clave:</p>
   <p class="big">"¿Qué estaría haciendo este empleado<br>si no estuviera copiando y pegando datos en Excel?"</p>
-  <p class="note"><b>Ejemplo:</b> si un vendedor pasa 2 horas copiando datos, se pierde las ventas que podría haber generado en ese tiempo. El ROI no es solo lo que se ahorra: es también <b>lo que se deja de ganar</b> por hacer tareas manuales.</p>
+  <p class="note"><b>Ejemplo:</b> si la automatización libera 2 horas y el vendedor las usa para concretar ventas, se puede considerar el <b>margen adicional</b> generado frente al escenario sin automatización. No sumes toda la venta: contá el aporte incremental atribuible a esas horas.</p>
 </section>
 
 <!-- 9 -->
@@ -204,10 +402,12 @@ td:first-child{font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;c
 <section class="slide">
   <h2>Resumen</h2>
   <ul>
-    <li><b>ROI</b> = (Beneficio neto / Costo de la inversión) × 100: cuánto rinde cada peso invertido.</li>
-    <li>Es rentable si el ROI es <b>positivo</b> y supera el <b>costo de oportunidad</b>.</li>
-    <li>Hay un <b>ROI oculto</b>: tiempo liberado para vender o mejorar el producto.</li>
-    <li>El <b>break-even</b> es cuando el ahorro acumulado iguala el costo de implementación.</li>
+    <li>El beneficio incremental es la diferencia entre el resultado con automatización y sin ella, para el mismo proceso y período.</li>
+    <li><b>ROI</b> = (beneficio neto acumulado − inversión inicial) / inversión inicial × 100. La inversión inicial es la referencia porcentual.</li>
+    <li>ROI negativo = pérdida; 0% = equilibrio; positivo = ganancia. <b>No hace falta superar el 100%</b>.</li>
+    <li>El 100% significa que la ganancia neta equivale al monto invertido.</li>
+    <li>El <b>Payback</b> indica cuánto tardás en recuperar la inversión; el ROI mide cuánto rindió durante el período analizado, incluso después de recuperarla.</li>
+    <li>Considerá ahorro, calidad, capacidad y margen adicional, sin contar dos veces los costos.</li>
     <li>Automatizá procesos de <b>alta frecuencia y bajo juicio humano</b> (regla 80/20).</li>
     <li>La automatización convierte el trabajo operativo en <b>costo fijo</b> y permite escalar.</li>
   </ul>
@@ -222,7 +422,7 @@ slides.forEach(sl=>{const w=document.createElement('div');w.className='fit';whil
 function fit(sl){const w=sl.querySelector('.fit');if(!w)return;if(sl.classList.contains('scroll')){w.style.zoom=1;return}
 const over=()=>sl.scrollHeight>sl.clientHeight+1||sl.scrollWidth>sl.clientWidth+1||[...w.querySelectorAll('pre,table')].some(e=>e.scrollWidth>e.clientWidth+1);
 let z=1;w.style.zoom=z;while(over()&&z>0.4){z=Math.round((z-0.03)*100)/100;w.style.zoom=z}}
-const sections=[{name:'ROI',from:2,to:5},{name:'Umbrales',from:6,to:8},{name:'Escalabilidad',from:9,to:9},{name:'Resumen',from:10,to:10}];
+const sections=[{name:'ROI',from:2,to:15},{name:'Umbrales',from:16,to:17},{name:'Escalabilidad',from:18,to:18},{name:'Resumen',from:19,to:19}];
 let i=0;const bar=document.getElementById('bar'),count=document.getElementById('count'),nav=document.getElementById('nav');
 sections.forEach(s=>{const b=document.createElement('button');b.textContent=s.name;b.onclick=()=>show(s.from-1);nav.appendChild(b)});
 function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('active',k===i));fit(slides[i]);
