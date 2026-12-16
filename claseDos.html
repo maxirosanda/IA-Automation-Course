@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clase 2: ROI, escalabilidad y estandarización de procesos</title>
+<style>
+/* VOICE: igual que la clase 1, cercano y para principiantes
+   IDEA: mazo de diapositivas BPA (misma marca que la clase 1)
+   PICTURE: flujos de nodos y tablas en cada slide
+   COLOUR and TYPE: naranja #ff6329 + crema, Plus Jakarta Sans
+   LAYOUT: una idea por slide, navegación con flechas */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{--orange:#ff6329;--orange-d:#e24d14;--cream:#fdfbf6;--ink:#1e0b08;--muted:#6f5f58;--card:#fff;--code-bg:#1e0b08;--th-bg:#1e0b08;--btn-dark:#1e0b08;--btn-hover:#3a1b14;--pillbg:#1e0b08;--node-line:#1e0b08;--hover:#f6efe6;--body:#3a2a25;--glow2:#fff1e8;--okbg:#dcf5e6;--badbg:#fde1e1;--line:#eadfd3;--peach:#ffe9de;--ok:#1f9d55;--bad:#d93f3f;--warn:#f5a623}
+@media screen{:root[data-theme="dark"]{--cream:#150b08;--ink:#f7ede4;--muted:#b9a89f;--card:#241410;--line:#3a2620;--peach:#3a1e14;--orange-d:#ff9a6b;--ok:#4cd98a;--bad:#ff7a7a;--code-bg:#0d0605;--th-bg:#3a1e14;--btn-dark:#3a2620;--btn-hover:#523228;--pillbg:#0d0605;--node-line:#6b4a3e;--hover:#2a1913;--body:#e6d8cf;--glow2:#2a150d;--okbg:rgba(76,217,138,.16);--badbg:rgba(255,122,122,.16)}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--cream);color:var(--ink);overflow:hidden;transition:background .3s,color .3s;font-family:"Plus Jakarta Sans","Poppins","Segoe UI",system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+.announce{background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;gap:1vw;padding:.55vh 2vw;font-size:clamp(.68rem,1vw,.9rem);flex-wrap:wrap;text-align:center}
+.announce .pill-dark{background:var(--pillbg);padding:.2em .8em;border-radius:99px;font-weight:700}
+.announce .sep{width:1px;height:1.2em;background:rgba(255,255,255,.7)}
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:1.2vw;padding:1vh 2.5vw;background:var(--cream);border-bottom:1px solid var(--line);transition:background .3s}
+.logo{display:flex;align-items:center}.logo img{height:1.8rem;display:block}
+.wordmark{font-weight:800;font-size:1.4rem;letter-spacing:-.05em;text-transform:uppercase}
+.wordmark i{font-style:normal;color:var(--orange);margin:0 .04em}
+nav{display:flex;gap:.1vw;flex:1;min-width:0;justify-content:center}
+nav button{background:none;border:0;font:inherit;font-weight:500;font-size:clamp(.7rem,.95vw,.9rem);padding:.45em .7em;border-radius:99px;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .2s}
+nav button:hover{background:var(--hover)}
+nav button.active{background:var(--peach);color:var(--orange-d);font-weight:700}
+.actions{display:flex;align-items:center;gap:.5vw;flex:none}
+.theme svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.theme .sun{display:none}:root[data-theme="dark"] .theme .sun{display:block}:root[data-theme="dark"] .theme .moon{display:none}
+.btn-orange{background:var(--orange);color:#fff;border:0;border-radius:99px;padding:.6em 1.2em;font:inherit;font-weight:700;font-size:clamp(.78rem,1vw,.95rem);cursor:pointer;white-space:nowrap;transition:background .2s}
+.btn-orange:hover{background:var(--orange-d)}
+.round{width:2.4rem;height:2.4rem;border-radius:50%;border:0;background:var(--btn-dark);color:#fff;cursor:pointer;font:inherit;font-size:1.1rem;display:flex;align-items:center;justify-content:center}
+.round:hover{background:var(--btn-hover)}
+.counter{background:var(--btn-dark);color:#fff;border-radius:99px;padding:0 .9em;height:2.4rem;display:flex;align-items:center;font-weight:600;font-size:.85rem;white-space:nowrap}
+.bar{position:absolute;left:0;bottom:-1px;height:4px;background:var(--orange);width:0;transition:width .3s}
+.deck{position:relative;flex:1;min-height:0;background:radial-gradient(circle at 94% 8%,var(--peach) 0,transparent 30%),radial-gradient(circle at 4% 98%,var(--glow2) 0,transparent 26%),var(--cream)}
+.slide{position:absolute;inset:0;padding:2.2vh 6vw 2.8vh;display:none;flex-direction:column;justify-content:center;gap:1.5vh;animation:fade .35s ease;overflow:hidden}
+.slide.active{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide{animation:none}}
+.fit{display:flex;flex-direction:column;gap:inherit;align-items:inherit;justify-content:center;transform-origin:top left}
+h1{font-size:clamp(2.4rem,6vw,4.6rem);line-height:1.05;font-weight:800;letter-spacing:-.04em}
+h1 .hl{color:var(--orange)}
+h2{font-size:clamp(1.6rem,3.3vw,2.6rem);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+h2::after{content:"";display:block;width:3.4rem;height:.32rem;border-radius:99px;background:var(--orange);margin-top:.45em}
+h3{font-size:clamp(1.05rem,1.8vw,1.45rem);font-weight:700;margin-bottom:.35em;display:flex;align-items:center;gap:.5em}
+h3::before{content:"";width:.7em;height:.7em;border-radius:50%;background:var(--orange);flex:none}
+p,li{font-size:clamp(1rem,1.8vw,1.4rem);line-height:1.45;color:var(--body)}
+b{color:var(--ink)}
+.sub{color:var(--muted);font-size:clamp(1.05rem,2.1vw,1.6rem)}
+ul{list-style:none;display:flex;flex-direction:column;gap:1vh}
+li{padding-left:1.7em;position:relative}
+li::before{content:"";position:absolute;left:0;top:.45em;width:.9em;height:.9em;border-radius:50%;background:var(--peach);border:2px solid var(--orange)}
+code{font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;background:var(--peach);color:var(--orange-d);padding:.08em .45em;border-radius:7px;font-size:.88em;font-weight:500}
+pre{background:var(--code-bg);border-radius:18px;padding:1.5vh 1.5vw;overflow:hidden;font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:clamp(.7rem,1.2vw,1rem);line-height:1.5;color:#f6ebe2;box-shadow:0 10px 30px rgba(30,11,8,.18)}
+pre .k{color:#ff8a5c}pre .c{color:#9a8880}pre .s{color:#9be3a5}pre .f{color:#ffc46b}pre .w{color:#ffd98a}
+.grid{display:grid;gap:2vw;grid-template-columns:1fr 1fr;align-items:stretch}
+.grid.g3{grid-template-columns:repeat(3,1fr)}
+.grid.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.8vh 1.4vw;box-shadow:0 8px 24px rgba(30,11,8,.06);transition:background .3s}
+.card p,.card li{font-size:clamp(.88rem,1.4vw,1.15rem)}
+.card.ok{border-top:5px solid var(--ok)}.card.bad{border-top:5px solid var(--bad)}
+.tag{display:inline-flex;align-items:center;gap:.4em;font-size:.82rem;font-weight:700;padding:.3em 1em;border-radius:99px;margin-bottom:.7em;background:var(--peach);color:var(--orange-d);align-self:flex-start}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.ok::before{content:"✓";font-weight:800}
+.tag.bad{background:var(--badbg);color:var(--bad)}.tag.bad::before{content:"✕";font-weight:800}
+table{border-collapse:separate;border-spacing:0;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:clamp(.85rem,1.5vw,1.18rem)}
+th{background:var(--th-bg);color:#fff;text-align:left;padding:1.1vh 1.2vw;font-weight:700}
+td{padding:1vh 1.2vw;border-bottom:1px solid var(--line);color:var(--body)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;color:var(--orange-d);font-weight:500}
+.flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.8vw}
+.node{background:var(--card);border:2px solid var(--node-line);border-radius:14px;padding:1.2vh 1.2vw;text-align:center;font-weight:600;font-size:clamp(.8rem,1.45vw,1.15rem);color:var(--ink)}
+.node small{display:block;color:var(--muted);font-weight:400;font-size:.75em;margin-top:.3em}
+.node.m{border-color:var(--orange);background:var(--peach)}
+.node.o{background:var(--orange);border-color:var(--orange);color:#fff}
+.node.o small{color:rgba(255,255,255,.85)}
+.arrow{color:var(--orange);font-size:1.8rem;font-weight:800}
+.note{background:var(--peach);border-left:6px solid var(--orange);padding:1.3vh 1.5vw;border-radius:12px;font-size:clamp(.92rem,1.6vw,1.25rem);color:var(--body)}
+.big{font-size:clamp(1.3rem,2.6vw,2rem);text-align:center;font-weight:600;line-height:1.35}
+.center{text-align:center;align-items:center}.center .fit{align-items:center}.center .tag{margin-bottom:0;align-self:center}
+.sg{display:inline-block;font-size:.58em;font-weight:600;font-style:normal;letter-spacing:0;line-height:1.35;white-space:nowrap;vertical-align:middle;margin:0 .15em;padding:.12em .75em;border-radius:99px;background:var(--peach);color:var(--orange-d);border:1px solid var(--orange)}
+.lane{display:flex;align-items:center;gap:.8vw;flex-wrap:wrap}
+.lane .lbl{font-weight:700;color:var(--muted);font-size:clamp(.8rem,1.2vw,1rem);width:8.5em;flex:none}
+@media (max-width:1100px){nav{display:none}}
+@media (max-width:900px){.grid,.grid.g3,.grid.g4{grid-template-columns:1fr}.slide{justify-content:flex-start}}
+@media print{html,body{overflow:visible;height:auto}body{display:block}.announce,.top{display:none}.deck{position:static;background:#fff}.slide{position:static;display:flex!important;page-break-after:always;height:100vh;animation:none}.fit{zoom:1!important;width:100%!important}}
+</style>
+<script>try{var t=localStorage.getItem('bpa-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body>
+<div class="announce"><span class="pill-dark">CLASE BPA ⚙️</span><span>Automatización de procesos <b style="color:#fff">con IA</b></span><span class="sep"></span><span>Clase 2: ROI y escalabilidad</span></div>
+<header class="top">
+  <div class="logo"><img id="ulogo" src="logo.png" alt="" onload="document.getElementById('flogo').style.display='none'" onerror="this.style.display='none'"><span id="flogo" class="wordmark">BPA<i>|</i>Flujos</span></div>
+  <nav id="nav"></nav>
+  <div class="actions">
+    <button class="round theme" id="theme" title="Cambiar tema (T)" aria-label="Cambiar entre modo claro y oscuro"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button class="round" id="prev" title="Anterior" aria-label="Slide anterior">←</button>
+    <button class="btn-orange" id="next" title="Siguiente" aria-label="Slide siguiente">Siguiente →</button>
+    <div class="counter" id="count"></div>
+  </div>
+  <div class="bar" id="bar"></div>
+</header>
+<div class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide center">
+  <span class="tag">Clase 2 · Rentabilidad</span>
+  <h1>ROI, escalabilidad<br><span class="hl">y estandarización</span></h1>
+  <p class="sub">Cómo saber si una automatización vale la pena antes de armarla</p>
+  <p class="sub" style="font-size:1rem">Flechas ← → para navegar · F para pantalla completa</p>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2>Qué vamos a ver hoy</h2>
+  <ul>
+    <li>Qué es el <b>ROI <span class="sg">retorno de inversión</span></b> y cómo se calcula</li>
+    <li>Cuándo una automatización es <b>rentable</b> y qué es el ROI oculto</li>
+    <li>El <b>punto de equilibrio</b> (<i>break-even</i>)</li>
+    <li>La regla <b>80/20</b>: qué conviene automatizar</li>
+    <li>El <b>costo de oportunidad</b>: lo que se deja de ganar</li>
+    <li>Por qué la automatización permite <b>escalar</b></li>
+  </ul>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <span class="tag">Concepto</span>
+  <h2>¿Qué es el ROI?</h2>
+  <p><b>ROI</b> significa <i>Return on Investment</i> (Retorno de Inversión): una métrica financiera que evalúa la rentabilidad de una inversión en relación con su costo.</p>
+  <p class="big">No mide qué tan "lindo" o complejo es el workflow.<br><span style="color:var(--orange-d)">Mide cuánta rentabilidad generó cada peso invertido.</span></p>
+  <p class="note">En automatización no se mide solo en plata: también en <b>tiempo recuperado</b>.</p>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <span class="tag">Concepto</span>
+  <h2>La fórmula del ROI</h2>
+  <p class="big"><code>ROI = (Beneficio incremental − Inversión inicial) / Inversión inicial × 100</code></p>
+  <div class="grid">
+    <div class="card"><h3>Beneficio incremental</h3><p>La diferencia económica entre trabajar <b>con</b> automatización y trabajar <b>sin</b> ella, para el mismo proceso y período.</p></div>
+    <div class="card ok"><h3>Costo de automatización</h3><p>La inversión inicial de puesta en marcha. Los costos recurrentes (software, operación y mantenimiento) deben incluirse al comparar los dos escenarios.</p></div>
+  </div>
+  <p class="note"><b>Clave:</b> primero calculá cuánto mejora el resultado respecto del escenario manual. Después descontá los costos propios de automatizar. No cuentes dos veces un mismo costo.</p>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <span class="tag">Concepto</span>
+  <h2>¿Cuándo es rentable?</h2>
+  <p class="big">Una inversión es rentable cuando el <b>ROI es mayor que 0%</b>.</p>
+  <div class="grid g3">
+    <div class="card bad"><span class="tag bad">ROI negativo</span><p>La ganancia neta es negativa: <b>perdés dinero</b>.</p></div>
+    <div class="card"><span class="tag">ROI = 0%</span><p>Estás en equilibrio: <b>recuperás exactamente lo invertido</b>.</p></div>
+    <div class="card ok"><span class="tag ok">ROI positivo</span><p>La ganancia neta es positiva: <b>obtenés un excedente</b>.</p></div>
+  </div>
+  <p class="note">Una automatización rentable ya genera un resultado positivo. Pero su potencial no termina en el ahorro: también libera tiempo y capacidad del equipo. Si ese tiempo se aprovecha para atender más clientes, generar ventas, mejorar el servicio o realizar tareas de mayor valor, puede producir beneficios adicionales. La clave es planificar cómo se va a utilizar esa capacidad liberada.</p>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <span class="tag">Interpretación</span>
+  <h2>¿Qué significa cada porcentaje?</h2>
+  <p>Supongamos que la inversión inicial es de <b>$200</b>. El porcentaje de ROI expresa la ganancia neta como proporción de esos $200. La tabla muestra distintos resultados posibles:</p>
+  <table>
+    <tr><th>ROI</th><th>Ganancia neta</th><th>Resultado</th></tr>
+    <tr><td>-20%</td><td>-$40</td><td>Perdés $40</td></tr>
+    <tr><td>0%</td><td>$0</td><td>Recuperás lo invertido, sin ganancia</td></tr>
+    <tr><td>50%</td><td>$100</td><td>Ganás $100 además de recuperar la inversión</td></tr>
+    <tr><td>100%</td><td>$200</td><td>Ganás un monto igual a lo invertido</td></tr>
+    <tr><td>150%</td><td>$300</td><td>Ganás 1,5 veces lo invertido</td></tr>
+  </table>
+  <p class="note"><b>Clave:</b> el 100% no es el umbral de rentabilidad. Una inversión con ROI de 20% o 50% también es rentable.</p>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <span class="tag">Interpretación</span>
+  <h2>El ROI se calcula sobre la inversión inicial</h2>
+  <p>Si la inversión inicial fue de <b>$500.000</b>, cada porcentaje indica cuánto beneficio neto se generó en relación con esos $500.000.</p>
+  <table>
+    <tr><th>ROI</th><th>Beneficio neto</th><th>Qué representa</th></tr>
+    <tr><td>50%</td><td>$250.000</td><td>Ganaste la mitad de lo invertido</td></tr>
+    <tr><td>100%</td><td>$500.000</td><td>Ganaste el equivalente a lo invertido</td></tr>
+    <tr><td>150%</td><td>$750.000</td><td>Ganaste una vez y media lo invertido</td></tr>
+    <tr><td>200%</td><td>$1.000.000</td><td>Ganaste el doble de lo invertido</td></tr>
+  </table>
+  <div class="card ok">
+    <h3>Ejemplo: ROI del 150%</h3>
+    <p>Invertiste $500.000 y generaste $750.000 de beneficio neto. Además de recuperar los $500.000 iniciales, obtuviste $750.000 de ganancia. El resultado total generado es $1.250.000.</p>
+  </div>
+  <p class="note">El ROI del 150% no significa que el resultado total sea el 150% de la inversión: significa que la <b>ganancia neta</b> equivale al 150% de la inversión inicial.</p>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <span class="tag">ROI y recuperación</span>
+  <h2>ROI y Payback responden preguntas distintas</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Payback</h3>
+      <p>¿Cuánto tiempo tarda el proyecto en recuperar la inversión inicial?</p>
+      <p class="big">Mide un <b>plazo</b>.</p>
+    </div>
+    <div class="card ok">
+      <h3>ROI</h3>
+      <p>¿Qué beneficio neto generó la inversión en el período analizado?</p>
+      <p class="big">Mide un <b>rendimiento porcentual</b>.</p>
+    </div>
+  </div>
+  <p class="note">Una vez recuperada la inversión, el ROI no deja de calcularse: se sigue midiendo el rendimiento acumulado durante el período que quieras evaluar.</p>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <span class="tag">Ejemplo práctico</span>
+  <h2>Recuperar la inversión no es lo mismo que medir el ROI</h2>
+  <p>Una automatización cuesta <b>$500.000</b> de implementación y genera <b>$100.000 de beneficio neto operativo por mes</b>, después de sus costos recurrentes.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>Payback</h3>
+      <p class="big">$500.000 ÷ $100.000</p>
+      <p>La inversión se recupera en <b>5 meses</b>.</p>
+    </div>
+    <div class="card ok">
+      <h3>ROI al finalizar 12 meses</h3>
+      <p class="big">( $1.200.000 − $500.000 ) ÷ $500.000 × 100</p>
+      <p><b>ROI = 140%</b></p>
+    </div>
+  </div>
+  <p class="note">A los 5 meses, los beneficios acumulados igualan la inversión: ROI = 0%. Al mes 12, el proyecto ya recuperó la inversión y generó otros $700.000 de beneficio neto: ROI acumulado = 140%.</p>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <span class="tag">Cómo medir el beneficio</span>
+  <h2>El beneficio real es la diferencia</h2>
+  <p>No alcanza con medir cuánto produce el proceso automatizado. Hay que compararlo con lo que habría producido <b>sin automatización</b>.</p>
+  <div class="grid">
+    <div class="card">
+      <span class="tag">Escenario A</span>
+      <h3>Sin automatización</h3>
+      <p>¿Cuánto cuesta, cuánto tarda y qué resultados obtiene hoy el proceso manual?</p>
+    </div>
+    <div class="card ok">
+      <span class="tag ok">Escenario B</span>
+      <h3>Con automatización</h3>
+      <p>¿Cuánto cuesta, cuánto tarda y qué resultados obtiene el mismo proceso automatizado?</p>
+    </div>
+  </div>
+  <p class="big">Beneficio incremental = <span style="color:var(--orange-d)">resultado con automatización − resultado sin automatización</span></p>
+  <p class="note">Compará el mismo volumen de trabajo y el mismo período. Si cambian los pedidos, los precios o la demanda, separá esos efectos para no atribuirlos automáticamente a la herramienta.</p>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <span class="tag">Ejemplo práctico</span>
+  <h2>Comparemos el mismo proceso</h2>
+  <p>Un negocio procesa <b>500 pedidos por mes</b>. Comparamos el costo de procesarlos manualmente y con automatización.</p>
+  <table>
+    <tr><th>Concepto mensual</th><th>Sin automatizar</th><th>Con automatización</th></tr>
+    <tr><td>Trabajo operativo</td><td>$200.000</td><td>$25.000</td></tr>
+    <tr><td>Errores y reclamos</td><td>$30.000</td><td>$5.000</td></tr>
+    <tr><td>Herramientas / operación</td><td>$0</td><td>$20.000</td></tr>
+    <tr><td><b>Costo total</b></td><td><b>$230.000</b></td><td><b>$50.000</b></td></tr>
+  </table>
+  <p class="note">La diferencia es de <b>$180.000 por mes</b>. Ese es el beneficio económico del cambio operativo, antes de recuperar el costo inicial de implementación.</p>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <span class="tag">Cálculo del ROI</span>
+  <h2>¿Cuánto rindió la automatización?</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Beneficio incremental mensual</h3>
+      <p class="big">$180.000</p>
+      <p>Ahorro mensual frente al escenario manual, incluyendo los costos operativos de la solución automatizada.</p>
+    </div>
+    <div class="card">
+      <h3>Implementación inicial</h3>
+      <p class="big">$50.000</p>
+      <p>Costo de puesta en marcha, considerado por separado.</p>
+    </div>
+  </div>
+  <p class="big"><code>ROI = (180.000 − 50.000) / 50.000 × 100</code></p>
+  <p class="big"><span style="color:var(--orange-d)">ROI = 260%</span></p>
+  <p class="note">En este ejemplo, el primer mes deja $130.000 de beneficio después de cubrir la implementación. Para evaluar períodos más largos, sumá los beneficios y costos correspondientes a esos mismos períodos.</p>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <span class="tag">Qué incluir</span>
+  <h2>No todo el beneficio es un ahorro</h2>
+  <div class="grid g3">
+    <div class="card">
+      <h3>Ahorro directo</h3>
+      <p>Menos horas de carga manual, menos tareas repetidas y menor costo operativo.</p>
+    </div>
+    <div class="card">
+      <h3>Calidad</h3>
+      <p>Menos errores, reprocesos, demoras y reclamos.</p>
+    </div>
+    <div class="card ok">
+      <h3>Más capacidad</h3>
+      <p>Procesar más pedidos con los mismos recursos y responder más rápido.</p>
+    </div>
+  </div>
+  <p class="note">También puede haber más ventas si el tiempo liberado se usa efectivamente para atender clientes. Contabilizá el margen adicional atribuible a esa mejora, no toda la facturación.</p>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <span class="tag">Ejemplo paso a paso · 1 de 2</span>
+  <h2>Primero: recuperar lo que invertimos</h2>
+  <p>Imaginá que implementar una automatización cuesta <b>$500.000</b> y que, después de pagar sus gastos mensuales, nos permite ahorrar <b>$100.000 por mes</b>.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>¿Cuánto recuperamos?</h3>
+      <p class="big">$100.000 por mes</p>
+      <p>Ese ahorro se va acumulando mes a mes.</p>
+    </div>
+    <div class="card">
+      <h3>¿Cuánto habíamos puesto?</h3>
+      <p class="big">$500.000</p>
+      <p>Es el costo inicial que queremos recuperar.</p>
+    </div>
+  </div>
+  <table>
+    <tr><th>Al terminar...</th><th>Ahorro acumulado</th><th>¿Cuánto falta recuperar?</th></tr>
+    <tr><td>Mes 1</td><td>$100.000</td><td>$400.000</td></tr>
+    <tr><td>Mes 2</td><td>$200.000</td><td>$300.000</td></tr>
+    <tr><td>Mes 3</td><td>$300.000</td><td>$200.000</td></tr>
+    <tr><td>Mes 4</td><td>$400.000</td><td>$100.000</td></tr>
+    <tr><td>Mes 5</td><td>$500.000</td><td>$0</td></tr>
+  </table>
+  <p class="note"><b>Al terminar el mes 5 recuperamos lo que habíamos invertido.</b> A ese momento lo llamamos punto de equilibrio de la inversión.</p>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <span class="tag">Ejemplo paso a paso · 2 de 2</span>
+  <h2>Ahora sí: ¿qué nos dice el ROI?</h2>
+  <p>El ROI nos muestra, en porcentaje, cuánto ganamos o perdimos en relación con los <b>$500.000 iniciales</b>.</p>
+  <table>
+    <tr><th>Momento</th><th>Ahorro acumulado</th><th>ROI acumulado</th><th>¿Qué pasó?</th></tr>
+    <tr><td>Mes 1</td><td>$100.000</td><td>−80%</td><td>Todavía falta recuperar</td></tr>
+    <tr><td>Mes 2</td><td>$200.000</td><td>−60%</td><td>Todavía falta recuperar</td></tr>
+    <tr><td>Mes 3</td><td>$300.000</td><td>−40%</td><td>Todavía falta recuperar</td></tr>
+    <tr><td>Mes 4</td><td>$400.000</td><td>−20%</td><td>Todavía falta recuperar</td></tr>
+    <tr style="background:var(--okbg)"><td>Mes 5</td><td>$500.000</td><td><b>0%</b></td><td><b>Recuperamos lo invertido</b></td></tr>
+    <tr><td>Mes 6</td><td>$600.000</td><td>+20%</td><td>Ya hay $100.000 extra</td></tr>
+  </table>
+  <div class="grid">
+    <div class="card">
+      <h3>ROI = 0%</h3>
+      <p>Recuperamos exactamente los $500.000. Todavía no ganamos dinero por encima de esa inversión.</p>
+    </div>
+    <div class="card ok">
+      <h3>ROI positivo</h3>
+      <p>Recuperamos la inversión y además quedó un excedente.</p>
+    </div>
+  </div>
+  <p class="note"><b>Para recordar:</b> el Payback nos dice <b>cuánto tardamos</b> en recuperar la inversión (5 meses). El ROI nos dice <b>qué resultado obtuvimos</b> en el período analizado. En este ejemplo, cuando el ROI acumulado llega a 0%, también llegamos al punto de equilibrio de la inversión.</p>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <span class="tag">Umbrales</span>
+  <h2>La regla del 80/20</h2>
+  <p>El <b>80% de los resultados</b> viene del <b>20% de los flujos</b>. Por eso importa elegir bien qué automatizar.</p>
+  <div class="grid">
+    <div class="card ok"><span class="tag ok">Conviene</span><p>Procesos de <b>alta frecuencia y bajo juicio humano</b>: se repiten mucho y siguen reglas claras.</p></div>
+    <div class="card bad"><span class="tag bad">No conviene</span><p>Algo que se hace <b>una vez al año</b>: el ROI siempre será negativo por el costo de mantenimiento.</p></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <span class="tag">Umbrales</span>
+  <h2>El costo de oportunidad</h2>
+  <p>Es el argumento más fuerte. La pregunta clave:</p>
+  <p class="big">"¿Qué estaría haciendo este empleado<br>si no estuviera copiando y pegando datos en Excel?"</p>
+  <p class="note"><b>Ejemplo:</b> si la automatización libera 2 horas y el vendedor las usa para concretar ventas, se puede considerar el <b>margen adicional</b> generado frente al escenario sin automatización. No sumes toda la venta: contá el aporte incremental atribuible a esas horas.</p>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <span class="tag">Escalabilidad</span>
+  <h2>Automatizar rompe la linealidad</h2>
+  <div class="grid">
+    <div class="card bad"><span class="tag bad">Sin automatizar</span><p>Si los pedidos se duplican, la carga administrativa se duplica y hay que <b>contratar más personal</b>.</p></div>
+    <div class="card ok"><span class="tag ok">Automatizando</span><p>Un servidor que procesa 100 webhooks por minuto <b>cuesta lo mismo</b> y tarda lo mismo que procesando 10.000.</p></div>
+  </div>
+  <p class="note">El trabajo operativo se transforma en un <b>costo fijo</b>: se puede vender más sin colapsar la logística.</p>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <h2>Resumen</h2>
+  <ul>
+    <li>El beneficio incremental es la diferencia entre el resultado con automatización y sin ella, para el mismo proceso y período.</li>
+    <li><b>ROI</b> = (beneficio neto acumulado − inversión inicial) / inversión inicial × 100. La inversión inicial es la referencia porcentual.</li>
+    <li>ROI negativo = pérdida; 0% = equilibrio; positivo = ganancia. <b>No hace falta superar el 100%</b>.</li>
+    <li>El 100% significa que la ganancia neta equivale al monto invertido.</li>
+    <li>El <b>Payback</b> indica cuánto tardás en recuperar la inversión; el ROI mide cuánto rindió durante el período analizado, incluso después de recuperarla.</li>
+    <li>Considerá ahorro, calidad, capacidad y margen adicional, sin contar dos veces los costos.</li>
+    <li>Automatizá procesos de <b>alta frecuencia y bajo juicio humano</b> (regla 80/20).</li>
+    <li>La automatización convierte el trabajo operativo en <b>costo fijo</b> y permite escalar.</li>
+  </ul>
+  <p class="sub">¿Preguntas?</p>
+</section>
+
+</div>
+<script>
+{
+const slides=[...document.querySelectorAll('.slide')];
+slides.forEach(sl=>{const w=document.createElement('div');w.className='fit';while(sl.firstChild)w.appendChild(sl.firstChild);sl.appendChild(w)});
+function fit(sl){const w=sl.querySelector('.fit');if(!w)return;if(sl.classList.contains('scroll')){w.style.zoom=1;return}
+const over=()=>sl.scrollHeight>sl.clientHeight+1||sl.scrollWidth>sl.clientWidth+1||[...w.querySelectorAll('pre,table')].some(e=>e.scrollWidth>e.clientWidth+1);
+let z=1;w.style.zoom=z;while(over()&&z>0.4){z=Math.round((z-0.03)*100)/100;w.style.zoom=z}}
+const sections=[{name:'ROI',from:2,to:15},{name:'Umbrales',from:16,to:17},{name:'Escalabilidad',from:18,to:18},{name:'Resumen',from:19,to:19}];
+let i=0;const bar=document.getElementById('bar'),count=document.getElementById('count'),nav=document.getElementById('nav');
+sections.forEach(s=>{const b=document.createElement('button');b.textContent=s.name;b.onclick=()=>show(s.from-1);nav.appendChild(b)});
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,k)=>s.classList.toggle('active',k===i));fit(slides[i]);
+bar.style.width=((i+1)/slides.length*100)+'%';count.textContent=(i+1)+' / '+slides.length;
+[...nav.children].forEach((b,k)=>b.classList.toggle('active',i+1>=sections[k].from&&i+1<=sections[k].to));
+try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+function toggleTheme(){const r=document.documentElement,x=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',x);try{localStorage.setItem('bpa-theme',x)}catch(e){}}
+document.getElementById('theme').onclick=toggleTheme;
+document.getElementById('prev').onclick=()=>show(i-1);
+document.getElementById('next').onclick=()=>show(i+1);
+document.addEventListener('keydown',e=>{
+if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1)}
+else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(i-1)}
+else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+else if(e.key.toLowerCase()==='t')toggleTheme();
+else if(e.key.toLowerCase()==='f'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(err){}}});
+show((parseInt(location.hash.slice(1))||1)-1);
+window.addEventListener('resize',()=>fit(slides[i]));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fit(slides[i]));
+}
+</script>
+</body>
+</html>
